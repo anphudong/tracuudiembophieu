@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tra cứu điểm bỏ phiếu - Phường An Phú Đông</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    background: linear-gradient(135deg,#8B0000,#c62828);
+}
+
+header{
+    background:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+
+header img{
+    height:60px;
+    margin-right:15px;
+}
+
+header h1{
+    margin:0;
+    color:#8B0000;
+    font-size:22px;
+}
+
+.container{
+    max-width:1000px;
+    margin:30px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+.select-group{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+select{
+    padding:10px;
+    font-size:16px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    min-width:200px;
+}
+
+button{
+    padding:10px 20px;
+    background:#8B0000;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#a30000;
+}
+
+.result{
+    margin-top:20px;
+    padding:20px;
+    background:#f9f9f9;
+    border-radius:8px;
+}
+
+a{
+    color:#c62828;
+    font-weight:bold;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="logo.png" alt="Logo phường">
+    <h1>TRA CỨU ĐIỂM BỎ PHIẾU<br>PHƯỜNG AN PHÚ ĐÔNG</h1>
+</header>
+
+<div class="container">
+
+<div class="select-group">
+<select id="unitSelect">
+<option value="">-- Chọn đơn vị bầu cử --</option>
+</select>
+
+<select id="khuPhoSelect">
+<option value="">-- Chọn khu phố --</option>
+</select>
+
+<button onclick="search()">Tra cứu</button>
+</div>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+const data = [
+{unit:"01",area:"01",kp:["1","3"],location:"Trường Mầm non Hoàn Mỹ 2 (234a, đường Vườn Lài, Khu phố 3)",map:"https://maps.app.goo.gl/cN3icTxtBNcqeAJx9"},
+{unit:"01",area:"02",kp:["2"],location:"Trường Quốc tế Bamboo (301/14, đường Vườn Lài, Khu phố 2)",map:"https://maps.app.goo.gl/qe9ZPjxiAbpANbbMA"},
+{unit:"01",area:"03",kp:["4","13"],location:"Văn phòng Khu phố 4",map:"https://maps.app.goo.gl/n8fciPuo7jm59F9s6"},
+{unit:"01",area:"04",kp:["5","6"],location:"Trường Mầm non Sơn ca 8 (140/57, đường Vườn Lài, Khu phố 5)",map:"https://maps.app.goo.gl/eU99rp7RtY9jRdqF8"},
+{unit:"02",area:"05",kp:["32"],location:"Nhà ông Phạm Văn Tuấn (Số 45, đường TL04, Khu phố 32)",map:""},
+{unit:"02",area:"06",kp:["33","34"],location:"Văn phòng Khu phố 34 (đường TL48, Khu phố 34)",map:""},
+{unit:"02",area:"07",kp:["35","36"],location:"Văn phòng Khu phố 35 và Khu phố 36",map:""},
+{unit:"02",area:"08",kp:["37"],location:"Trường Cao đẳng Kinh tế - Công nghệ Tp. Hồ Chí Minh",map:"https://maps.app.goo.gl/BaWNbLR8Eehjk6cb7"},
+{unit:"02",area:"09",kp:["38"],location:"Nhà bà Cao Ngọc Ánh (Số 27, hẻm 12, đường Đỗ Mười, Khu phố 48)",map:""},
+{unit:"03",area:"10",kp:["7","12"],location:"Chung cư An Phú Đông (92/20 Vườn Lài, KP12)",map:"https://maps.app.goo.gl/hEZHdecC2EHu543i8"},
+{unit:"03",area:"11",kp:["8","9"],location:"Trường Mầm non Bông Hồng",map:"https://maps.app.goo.gl/qLUZJ5rJxav2qmB77"},
+{unit:"03",area:"12",kp:["10","11"],location:"Văn phòng Khu phố 10,11,12",map:"https://maps.app.goo.gl/kvTpRuWLLiNV8TRu9"},
+{unit:"03",area:"13",kp:["15"],location:"Trường Đại học Nguyễn Tất Thành (331 Đỗ Mười)",map:"https://maps.app.goo.gl/gsZUC5nvfm7MUhGe8"}
+];
+
+for(let i=1;i<=10;i++){
+    let op=document.createElement("option");
+    op.value=i<10?"0"+i:i;
+    op.text="Đơn vị bầu cử số "+(i<10?"0"+i:i);
+    unitSelect.appendChild(op);
+}
+
+for(let i=1;i<=66;i++){
+    let op=document.createElement("option");
+    op.value=i.toString();
+    op.text="Khu phố "+i;
+    khuPhoSelect.appendChild(op);
+}
+
+function search(){
+    let unit=document.getElementById("unitSelect").value;
+    let kp=document.getElementById("khuPhoSelect").value;
+
+    if(!kp){
+        result.innerHTML="Vui lòng chọn khu phố.";
+        return;
+    }
+
+    let found=data.find(d=>d.kp.includes(kp) && (!unit || d.unit==unit));
+
+    if(found){
+        result.innerHTML=`
+        <h3>Đơn vị bầu cử số ${found.unit}</h3>
+        <p><strong>Khu vực bỏ phiếu số ${found.area}</strong></p>
+        <p><strong>Địa điểm:</strong> ${found.location}</p>
+        ${found.map?`<p><a href="${found.map}" target="_blank">Xem Google Map</a></p>`:""}
+        `;
+    }else{
+        result.innerHTML="Không tìm thấy thông tin.";
+    }
+}
+
+</script>
+
+</body>
+</html>
